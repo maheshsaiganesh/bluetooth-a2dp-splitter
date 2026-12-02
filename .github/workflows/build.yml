@@ -83,7 +83,20 @@ jobs:
           sh scripts/check-private.sh dist/*
           cp THIRD_PARTY_NOTICES.md LICENSE dist/
           (cd dist && sha256sum * > SHA256SUMS.txt)
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && /^## \[/ { exit }
+            on && /^\[.*\]: / { next }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "No CHANGELOG.md entry for $version"; exit 1; }
+          cat .github/release-footer.md >> notes.md
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/*
-          generate_release_notes: true
+          body_path: notes.md
+          # v1.2.3-beta.1 and the like are published as pre-releases
+          prerelease: ${{ contains(github.ref_name, '-') }}

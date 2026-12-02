@@ -53,7 +53,7 @@ better with three links at full quality.
 ## Getting started
 
 1. Download the firmware for your board from the
-   [latest release](https://github.com/maheshsaiganesh/bluetooth-a2dp-splitter/releases/latest).
+   [releases page](https://github.com/maheshsaiganesh/bluetooth-a2dp-splitter/releases).
 2. Flash it.
    - Pico W / Pico 2 W: hold BOOTSEL while plugging it in, then drag the
      `.uf2` file onto the drive that appears.
