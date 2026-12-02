@@ -1,0 +1,40 @@
+name: Compatibility report
+description: Tell us which phones, speakers and boards work (or don't)
+labels: [compatibility]
+body:
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works
+        - Works with problems
+        - Doesn't work
+    validations:
+      required: true
+  - type: dropdown
+    id: board
+    attributes:
+      label: Board
+      options:
+        - Pico W
+        - Pico 2 W
+        - ESP32
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Phone or computer
+      placeholder: e.g. iPhone 15, iOS 18
+  - type: input
+    id: speakers
+    attributes:
+      label: Speakers
+      placeholder: e.g. Anker Soundcore 2 + Sony SRS-XB13
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything that needed tuning, and the settings you ended up with.

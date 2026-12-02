@@ -1,0 +1,15 @@
+# Build output
+pico/build*/
+esp32/build/
+esp32/sdkconfig
+esp32/sdkconfig.old
+dist/
+# Fetched by esp32/build.sh
+third_party/
+# Local clutter
+.DS_Store
+.vscode/
+.idea/
+# Keep personal notes out of the repo
+private/
+*.local.md

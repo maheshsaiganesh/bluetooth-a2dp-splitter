@@ -1,0 +1,52 @@
+name: Bug report
+description: Something doesn't work as described in the docs
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please check [troubleshooting](https://github.com/maheshsaiganesh/bluetooth-a2dp-splitter/blob/main/docs/troubleshooting.md) and the existing issues first.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: board
+    attributes:
+      label: Board
+      options:
+        - Pico W
+        - Pico 2 W
+        - ESP32
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version
+      description: Release tag or commit, and whether it's the standalone build.
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Phone or computer
+      placeholder: e.g. Pixel 8, Android 15 / Windows 11 laptop
+    validations:
+      required: true
+  - type: input
+    id: speakers
+    attributes:
+      label: Speakers and wired setup
+      placeholder: e.g. 2x JBL Flip 6, AUX into a car head unit
+  - type: textarea
+    id: log
+    attributes:
+      label: Serial console output
+      description: If you can, paste the console output while the problem happens. Remove Bluetooth addresses first.
+      render: text

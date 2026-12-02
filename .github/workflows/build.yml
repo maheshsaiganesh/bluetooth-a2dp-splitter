@@ -1,0 +1,89 @@
+# Builds all firmware files on every push / pull request. On a version tag
+# (git tag v1.0.0 && git push --tags) it also creates a GitHub release with
+# the files attached, so people can flash without installing any tools.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  PICO_SDK_VERSION: "2.3.1"
+  BTSTACK_VERSION: "v1.6.2"
+
+jobs:
+  pico:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        board: [pico_w, pico2_w]
+        standalone: ["OFF", "ON"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - name: Fetch Pico SDK
+        run: |
+          git clone --depth 1 --branch "$PICO_SDK_VERSION" https://github.com/raspberrypi/pico-sdk "$RUNNER_TEMP/pico-sdk"
+          git -C "$RUNNER_TEMP/pico-sdk" submodule update --init --depth 1
+      - name: Build
+        env:
+          PICO_SDK_PATH: ${{ runner.temp }}/pico-sdk
+        run: |
+          cmake -S pico -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+                -DPICO_BOARD=${{ matrix.board }} -DSTANDALONE=${{ matrix.standalone }}
+          cmake --build build
+          mkdir -p dist
+          name=splitter-${{ matrix.board }}
+          [ "${{ matrix.standalone }}" = ON ] && name=$name-standalone
+          cp build/splitter.uf2 "dist/$name.uf2"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-${{ matrix.board }}-${{ matrix.standalone }}
+          path: dist/*
+
+  esp32:
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.4.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: bash
+        run: |
+          git clone --quiet --depth 1 --branch "$BTSTACK_VERSION" https://github.com/bluekitchen/btstack third_party/btstack
+          export BTSTACK_ROOT="$PWD/third_party/btstack"
+          . "$IDF_PATH/export.sh"
+          cd esp32
+          idf.py build
+          cd build
+          esptool.py --chip esp32 merge_bin -o splitter-esp32.bin @flash_args
+          mkdir -p ../../dist && cp splitter-esp32.bin ../../dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-esp32
+          path: dist/*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [pico, esp32]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Check for personal data, add checksums
+        run: |
+          sh scripts/check-private.sh dist/*
+          cp THIRD_PARTY_NOTICES.md LICENSE dist/
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
