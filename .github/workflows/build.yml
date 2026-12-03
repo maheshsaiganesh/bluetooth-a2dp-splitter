@@ -40,7 +40,7 @@ jobs:
           name=splitter-${{ matrix.board }}
           [ "${{ matrix.standalone }}" = ON ] && name=$name-standalone
           cp build/splitter.uf2 "dist/$name.uf2"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: fw-${{ matrix.board }}-${{ matrix.standalone }}
           path: dist/*
@@ -61,7 +61,7 @@ jobs:
           cd build
           esptool.py --chip esp32 merge_bin -o splitter-esp32.bin @flash_args
           mkdir -p ../../dist && cp splitter-esp32.bin ../../dist/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: fw-esp32
           path: dist/*
