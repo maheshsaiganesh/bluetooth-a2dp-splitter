@@ -94,7 +94,7 @@ jobs:
           ' CHANGELOG.md > notes.md
           test -s notes.md || { echo "No CHANGELOG.md entry for $version"; exit 1; }
           cat .github/release-footer.md >> notes.md
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: dist/*
           body_path: notes.md
